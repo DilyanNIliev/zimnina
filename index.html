@@ -75,17 +75,12 @@ h2{font-size:22px;line-height:1.15;margin:0;font-weight:700;overflow-wrap:anywhe
 <button id="places" class="line">Места</button></div>
 <section id="login" hidden>
 <div style="text-align:center"><svg viewBox="0 0 76 96" aria-hidden="true"><rect x="14" y="2" width="48" height="15" rx="4" fill="#dde3a8"/><path d="M14 12h48v1a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#b3bb74"/><path d="M18 17h40v4c0 5 12 7 12 17v46a10 10 0 0 1-10 10H16A10 10 0 0 1 6 84V38c0-10 12-12 12-17z" fill="#76852c"/><path d="M58 21c0 5 12 7 12 17v46a10 10 0 0 1-10 10h-6c5 0 8-5 8-10V38c0-10-10-12-10-21h6z" fill="#00000033"/><path d="M13 40v36" stroke="#ffffff88" stroke-width="4" stroke-linecap="round"/><rect x="18" y="42" width="42" height="36" rx="4" fill="#fff"/></svg>
-<h2>Влез в семейната зимнина</h2><p>Напиши имейла си. Ще получиш писмо с връзка за вход – без парола.</p></div>
+<h2>Влез в семейната зимнина</h2><p>Въведи потребителя и паролата на семейството. Влизаш веднъж на устройство и оставаш влязъл.</p></div>
 <form id="lform" novalidate>
-<label>Имейл<input id="lmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="ime@primer.bg" maxlength="120"></label>
-<p class="ok" id="lok" role="status" hidden></p>
+<label>Потребител<input id="luser" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="например familia" maxlength="40"></label>
+<label>Парола<input id="lpass" type="password" autocomplete="current-password" maxlength="100"></label>
 <p class="err" id="lerr" role="alert" hidden></p>
-<button class="main" id="lsend">Изпрати връзка за вход</button>
-</form>
-<form id="cform" hidden novalidate>
-<label>Код от писмото (ако е в него)<input id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
-<button class="main" id="lverify">Влез с код</button>
-<button type="button" class="line alt" id="lback">Друг имейл</button>
+<button class="main" id="lsend">Вход</button>
 </form>
 </section>
 <div id="msg"><h2>Зареждане…</h2></div><div id="list"></div>
@@ -179,7 +174,7 @@ function message(h,p,chips){$('msg').hidden=false;$('msg').innerHTML=jar(C.ok,'0
 function draw(){
   const out=boot==='none';
   document.body.classList.toggle('out',out||boot==='config');
-  $('login').hidden=!out;$('out').hidden=!user;$('me').textContent=user?.email||'';
+  $('login').hidden=!out;$('out').hidden=!user;$('me').textContent=(user?.email||'').replace(DOM,'');
   const fp=$('fplace').value;
   $('fplace').innerHTML='<option value="">Всички места</option>'+pls.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+'<option value="-">Без място</option>';
   $('fplace').value=fp;if($('fplace').selectedIndex<0)$('fplace').value='';
@@ -187,7 +182,7 @@ function draw(){
   if(!bats){$('list').innerHTML='';
     if(out)$('msg').hidden=true;
     else if(boot==='config')message('Сайтът още не е свързан','Липсват настройките на Supabase във файла config.js. Следвай README.md, стъпка 4.');
-    else if(boot==='denied')message('Този имейл няма достъп','Влязъл си като '+esc(user?.email||'')+', но този имейл не е в списъка на семейството. Излез и опитай с друг имейл или помоли собственика да те добави.');
+    else if(boot==='denied')message('Този потребител няма достъп','Акаунтът не е в списъка на семейството. Излез и влез със семейния потребител.');
     else if(boot==='slow')message('Списъкът не се зареди','Провери интернет връзката и отвори страницата отново.');
     else message('Зареждане…','');
     return}
@@ -276,25 +271,18 @@ if(ls('z-sort')==='name')$('sort').value='name';
 let day=iso(new Date());const roll=()=>{if(day!==iso(new Date())){day=iso(new Date());draw()}if(document.visibilityState==='visible')scheduleLoad()};
 setInterval(roll,60000);document.addEventListener('visibilitychange',roll);
 
-// ---- Вход с имейл ----
+// ---- Вход с потребител и парола ----
+// Supabase иска имейл формат, затова потребителят се превръща във вътрешен адрес. Писма не се пращат.
+const DOM='@zimnina.app';
 const lerr=t=>{$('lerr').textContent=t||'';$('lerr').hidden=!t};
-const lok=t=>{$('lok').textContent=t||'';$('lok').hidden=!t};
-let mail='';
-$('lform').onsubmit=async e=>{e.preventDefault();lerr();lok();
-  const m=$('lmail').value.trim().toLowerCase();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))return lerr('Напиши верен имейл.');
+$('lform').onsubmit=async e=>{e.preventDefault();lerr();
+  const u=$('luser').value.trim().toLowerCase(),pw=$('lpass').value;
+  if(!/^[a-z0-9._-]{2,40}$/.test(u))return lerr('Потребителят е с латински букви и цифри, например familia.');
+  if(!pw)return lerr('Напиши паролата.');
   $('lsend').disabled=true;
-  try{const{error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});
-    if(error)throw error;mail=m;lok('Изпратихме писмо до '+m+'. Отвори връзката в него на това устройство.');$('cform').hidden=false;$('lcode').focus()
-  }catch(x){console.error(x);lerr(x?.status===429?'Изпратено е твърде често. Изчакай малко и опитай пак.':'Писмото не се изпрати. Провери имейла и връзката.')}
+  try{const{error}=await sb.auth.signInWithPassword({email:u+DOM,password:pw});if(error)throw error;$('lpass').value=''}
+  catch(x){console.error(x);lerr(x?.status===429?'Твърде много опити. Изчакай малко.':'Грешен потребител или парола.')}
   $('lsend').disabled=false};
-$('cform').onsubmit=async e=>{e.preventDefault();lerr();
-  const t=$('lcode').value.replace(/\s/g,'');if(!/^\d{6,10}$/.test(t))return lerr('Кодът е от цифри, например 123456.');
-  $('lverify').disabled=true;
-  try{const{error}=await sb.auth.verifyOtp({email:mail||$('lmail').value.trim().toLowerCase(),token:t,type:'email'});if(error)throw error}
-  catch(x){console.error(x);lerr('Кодът не е верен или е изтекъл. Поискай нова връзка.')}
-  $('lverify').disabled=false};
-$('lback').onclick=()=>{$('cform').hidden=true;$('lcode').value='';lok();lerr();$('lmail').focus()};
 $('out').onclick=async()=>{try{await sb.auth.signOut()}catch(x){console.error(x)}};
 
 // ---- Сесия и достъп ----
