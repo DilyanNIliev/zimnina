@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="bg"><head><meta charset="utf-8">
+<title>Нашата зимнина</title>
+<meta name="description" content="Семеен склад за зимнина: буркани, туршии, компоти и други запаси по партиди, с количество, срок на годност и място на складиране.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4f5a1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 96'%3E%3Crect x='14' y='2' width='48' height='15' rx='4' fill='%23dde3a8'/%3E%3Cpath d='M18 17h40v4c0 5 12 7 12 17v46a10 10 0 0 1-10 10H16A10 10 0 0 1 6 84V38c0-10 12-12 12-17z' fill='%2376852c'/%3E%3Crect x='18' y='42' width='42' height='36' rx='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceedb,#14170a);--card:light-dark(#fff,#262b15);--ink:light-dark(#1f240e,#f3f5e4);--soft:light-dark(#5a6138,#c0c79c);--line:light-dark(#cdd2ac,#4a5229);--top:light-dark(#4f5a1e,#38411a);--btn:light-dark(#4f5a1e,#dde3a8);--btnink:light-dark(#fff,#1f240e);--field:light-dark(#fff,#1b1f0e);--or:#ffa63d;--orink:#2f1600;--red:#c91f2d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(4vw,16px)}.in{max-width:1240px;margin:auto}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:0 16px;background:none;cursor:pointer;font-weight:500}
+.main{background:var(--btn);color:var(--btnink)}.line{border:2px solid var(--line)}
+input,select{width:100%;height:48px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--field);font-size:16px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
+:focus-visible{outline:3px solid #94a62c;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--top);color:#fff;padding-block:24px 20px}
+header .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;font-weight:800;margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#add{background:#dde3a8;color:#1f240e;font-weight:700;min-height:48px}
+#out{border:2px solid #ffffff66;color:#fff;font-size:14px}
+#me{font-size:13px;opacity:.85;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}
+#tabs button{min-height:76px;padding:8px 12px;text-align:left;background:#ffffff1f;line-height:1.2;font-size:14px;color:#fff}
+#tabs b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+#tabs .soon.has{background:var(--or);color:var(--orink)}#tabs .past.has{background:var(--red)}
+#tabs [aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff}
+body.out #tabs,body.out #tools,body.out .acts{display:none}
+</style>
+<header class="band"><div class="in">
+<div class="row"><h1>Нашата зимнина</h1>
+<div class="acts"><span id="me"></span><button id="out" hidden>Изход</button><button id="add">Добави зимнина</button></div></div>
+<div id="tabs" role="group" aria-label="Покажи по срок">
+<button data-f="all"><b id="n-all">–</b>партиди общо</button>
+<button data-f="soon" class="soon"><b id="n-soon">–</b>с наближаващ срок</button>
+<button data-f="past" class="past"><b id="n-past">–</b>с минал срок</button>
+</div></div></header>
+
+<style>
+#tools{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;padding-block:16px}
+@media(max-width:680px){#tools{grid-template-columns:1fr 1fr}#find{grid-column:1/-1}#places{grid-column:1/-1}}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:start;padding-bottom:96px}
+article{background:var(--card);border-radius:20px;padding:16px}
+.head{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.head svg{width:76px;height:96px;flex:none}
+h2{font-size:22px;line-height:1.15;margin:0;font-weight:700;overflow-wrap:anywhere}.head p{margin:4px 0 0;color:var(--soft)}
+.bat{border-radius:14px;padding:10px 12px;margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;background:var(--bg)}
+.bat.soon{background:var(--or);color:var(--orink)}.bat.past{background:var(--red);color:#fff}
+.info{padding:0;text-align:left;font-weight:400;line-height:1.35}.info b{display:block;font-weight:700;font-size:17px}.info span{display:block;font-size:14px;overflow-wrap:anywhere}.ed{grid-column:1/-1;border:2px solid currentColor;font-size:14px;padding:0 8px}output{cursor:pointer}
+.step{display:flex;align-items:center}.step button{width:44px;padding:0;font-size:24px;border:2px solid currentColor;line-height:1}
+.step output{min-width:58px;text-align:center;font-weight:700;font-size:18px;line-height:1.1}.step small{display:block;font-size:13px;font-weight:400}
+.ren{padding:0;text-decoration:underline;font-size:14px}.more{width:100%;margin-top:10px}
+#msg,#login{background:var(--card);border-radius:20px;padding:28px 20px;text-align:center;margin-bottom:96px}
+#msg p,#login p{max-width:52ch;margin:8px auto 16px;color:var(--soft)}#msg svg,#login svg{width:92px;height:116px}
+#login{max-width:460px;margin:24px auto 96px}#login form{text-align:left}#login label{margin-bottom:12px}
+#login .main{width:100%;min-height:48px;font-weight:700}#login .alt{width:100%;margin-top:8px}
+#login .ok{color:light-dark(#3d5a10,#c9e08a);font-weight:500;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+</style>
+<main class="band"><div class="in">
+<div id="tools">
+<input id="find" type="search" placeholder="Търси вид или бележка" aria-label="Търсене">
+<select id="fplace" aria-label="Място"></select>
+<select id="sort" aria-label="Подреждане"><option value="exp">По срок</option><option value="name">По име</option></select>
+<button id="places" class="line">Места</button></div>
+<section id="login" hidden>
+<div style="text-align:center"><svg viewBox="0 0 76 96" aria-hidden="true"><rect x="14" y="2" width="48" height="15" rx="4" fill="#dde3a8"/><path d="M14 12h48v1a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#b3bb74"/><path d="M18 17h40v4c0 5 12 7 12 17v46a10 10 0 0 1-10 10H16A10 10 0 0 1 6 84V38c0-10 12-12 12-17z" fill="#76852c"/><path d="M58 21c0 5 12 7 12 17v46a10 10 0 0 1-10 10h-6c5 0 8-5 8-10V38c0-10-10-12-10-21h6z" fill="#00000033"/><path d="M13 40v36" stroke="#ffffff88" stroke-width="4" stroke-linecap="round"/><rect x="18" y="42" width="42" height="36" rx="4" fill="#fff"/></svg>
+<h2>Влез в семейната зимнина</h2><p>Напиши имейла си. Ще получиш писмо с връзка за вход – без парола.</p></div>
+<form id="lform" novalidate>
+<label>Имейл<input id="lmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="ime@primer.bg" maxlength="120"></label>
+<p class="ok" id="lok" role="status" hidden></p>
+<p class="err" id="lerr" role="alert" hidden></p>
+<button class="main" id="lsend">Изпрати връзка за вход</button>
+</form>
+<form id="cform" hidden novalidate>
+<label>Код от писмото (ако е в него)<input id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
+<button class="main" id="lverify">Влез с код</button>
+<button type="button" class="line alt" id="lback">Друг имейл</button>
+</form>
+</section>
+<div id="msg"><h2>Зареждане…</h2></div><div id="list"></div>
+</div></main>
+
+<style>
+dialog{border:0;border-radius:22px;padding:20px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#14170acc}
+dialog h2{margin-bottom:14px}
+label{display:block;font-weight:500;font-size:15px;margin-bottom:12px}label input,label select{margin-top:4px;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 14px}.quick button{padding:0 12px;font-size:14px}
+.end{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.end .main{flex:1}
+.err{color:light-dark(#b01522,#ff9aa2);font-weight:500;margin:0 0 8px}
+#plist form,#pnew{display:flex;gap:8px;margin-bottom:8px}#plist button,#pnew button{flex:none;padding:0 12px}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:480px;background:#1f240e;color:#fff;border:2px solid #dde3a8;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:8px;z-index:5}
+#toast button{color:#dde3a8;font-weight:700}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate>
+<h2 id="dt">Добави зимнина</h2>
+<label>Какво е<input id="name" list="names" autocomplete="off" placeholder="Например лютеница" maxlength="80"></label><datalist id="names"></datalist>
+<div class="two"><label>Количество<input id="qty" inputmode="decimal" autocomplete="off"></label>
+<label>Мярка<select id="unit"></select></label></div>
+<label>Годно до<input id="exp" type="date"></label>
+<div class="quick" id="quick"><button type="button" class="line" data-m="6">След 6 месеца</button><button type="button" class="line" data-m="12">След 1 година</button><button type="button" class="line" data-m="24">След 2 години</button></div>
+<label>Къде е складирано<select id="place"></select></label>
+<label id="npl" hidden>Име на новото място<input id="nplace" autocomplete="off" placeholder="Например мазе, долен рафт" maxlength="60"></label>
+<label>Бележка (по желание)<input id="note" autocomplete="off" placeholder="Например от баба, лютива" maxlength="200"></label>
+<p class="err" id="err" role="alert" hidden></p>
+<div class="end"><button type="button" class="line" id="del">Изтрий</button><button type="button" class="line" id="cancel">Отказ</button><button class="main" id="save">Запази</button></div>
+</form></dialog>
+<dialog id="pdlg" aria-labelledby="pt"><h2 id="pt">Места за складиране</h2><div id="plist"></div>
+<form id="pnew"><input id="pname" placeholder="Ново място" aria-label="Ново място" maxlength="60" autocomplete="off"><button class="main">Добави</button></form>
+<div class="end"><button class="line" id="pclose">Затвори</button></div></dialog>
+<dialog id="rdlg" aria-labelledby="rt"><form id="rform"><h2 id="rt">Преименувай</h2><label>Ново име за всички партиди<input id="rname" maxlength="80" autocomplete="off"></label>
+<div class="end"><button type="button" class="line" id="rcancel">Отказ</button><button class="main">Запази</button></div></form></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Върни</button></div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const U={'буркан':'буркана','бутилка':'бутилки','кг':'кг','л':'л','пакет':'пакета','кутия':'кутии','бр.':'бр.'};
+const nf=new Intl.NumberFormat('bg-BG',{maximumFractionDigits:2}),un=(q,u)=>q===1?u:(U[u]||u);
+let sb=null,bats=null,pls=[],filt='all',editId=null,undoFn=null,tTimer,boot='wait',user=null,chan=null,loadSeq=0,loadT;
+const pend={},busy={};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=m=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()+m,1);d.setDate(Math.min(n.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)};
+const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
+const days=e=>Math.round((Date.parse(e)-Date.parse(iso(new Date())))/864e5);
+const state=e=>!okDate(e)?'ok':e<iso(new Date())?'past':e<plus(1)?'soon':'ok';
+const show=e=>okDate(e)?e.split('-').reverse().join('.'):'без срок';
+const left=e=>{if(!okDate(e))return'';const d=days(e),a=Math.abs(d),t=a===1?'1 ден':a<60?a+' дни':a<730?Math.floor(a/30.44)+' месеца':Math.floor(a/365.25)+' години';return d<0?'Минала преди '+t:d===0?'Изтича днес':(d===1?'Остава ':'Остават ')+t};
+const key=s=>String(s||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('bg');
+const pn=id=>pls.find(p=>p.id===id)?.name||'Без място';
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+const jar=(c,n,u)=>`<svg viewBox="0 0 76 96" aria-hidden="true"><rect x="14" y="2" width="48" height="15" rx="4" fill="#dde3a8"/><path d="M14 12h48v1a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#b3bb74"/><path d="M18 17h40v4c0 5 12 7 12 17v46a10 10 0 0 1-10 10H16A10 10 0 0 1 6 84V38c0-10 12-12 12-17z" fill="${c}"/><path d="M58 21c0 5 12 7 12 17v46a10 10 0 0 1-10 10h-6c5 0 8-5 8-10V38c0-10-10-12-10-21h6z" fill="#00000033"/><path d="M13 40v36" stroke="#ffffff88" stroke-width="4" stroke-linecap="round"/><rect x="18" y="42" width="42" height="36" rx="4" fill="#fff"/><text x="39" y="${u?60:66}" text-anchor="middle" font-size="${String(n).length>4?13:19}" font-weight="800" fill="#1f240e">${esc(n)}</text><text x="39" y="72" text-anchor="middle" font-size="8.5" fill="#1f240e">${esc(u)}</text></svg>`;
+const C={ok:'#76852c',soon:'#ff9a24',past:'#c91f2d'};
+
+function toast(t,fn){$('tt').textContent=t;undoFn=fn||null;$('undo').hidden=!fn;$('toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>$('toast').hidden=true,fn?8000:4500)}
+const fail=e=>{console.error(e);toast('Не се запази. Провери връзката или дали имаш право да редактираш.')};
+const COLS='id,name,qty,unit,exp,place,note,added';
+const clean=({id,...d})=>d;
+const nid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:r&3|8).toString(16)});
+
+// ---- Supabase: четене, записване, живо обновяване ----
+const run=async p=>{const{data,error}=await p;if(error)throw error;scheduleLoad();return data};
+const put=(t,id,d)=>run(sb.from(t).upsert({id,...d}));
+const upd=(t,id,d)=>run(sb.from(t).update(d).eq('id',id));
+const del=(t,id)=>run(sb.from(t).delete().eq('id',id));
+const scheduleLoad=()=>{clearTimeout(loadT);loadT=setTimeout(load,120)};
+async function load(){
+  if(!sb||!user)return;const my=++loadSeq;
+  try{
+    const[a,b]=await Promise.all([sb.from('places').select('id,name').order('name'),sb.from('batches').select(COLS).order('exp')]);
+    if(a.error)throw a.error;if(b.error)throw b.error;
+    if(my!==loadSeq||!user)return;
+    clearTimeout(slowT);pls=a.data.sort((x,y)=>String(x.name).localeCompare(y.name,'bg'));bats=b.data.map(x=>({...x,qty:+x.qty}));boot='ready';draw()
+  }catch(e){console.error(e);if(!bats){clearTimeout(slowT);boot='slow';draw()}}
+}
+let slowT;
+function listen(){
+  if(chan)return;
+  const f=()=>scheduleLoad();
+  chan=sb.channel('zimnina').on('postgres_changes',{event:'*',schema:'public',table:'batches'},f).on('postgres_changes',{event:'*',schema:'public',table:'places'},f).subscribe();
+}
+function unlisten(){if(chan){sb.removeChannel(chan);chan=null}}
+
+function message(h,p,chips){$('msg').hidden=false;$('msg').innerHTML=jar(C.ok,'0','буркана')+`<h2>${h}</h2><p>${p}</p>`+(chips?'<div class="chips">'+['Лютеница','Туршия','Компот','Сладко','Домати','Кисело зеле'].map(n=>`<button class="line" data-new="${n}">${n}</button>`).join('')+'</div>':'')}
+function draw(){
+  const out=boot==='none';
+  document.body.classList.toggle('out',out||boot==='config');
+  $('login').hidden=!out;$('out').hidden=!user;$('me').textContent=user?.email||'';
+  const fp=$('fplace').value;
+  $('fplace').innerHTML='<option value="">Всички места</option>'+pls.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+'<option value="-">Без място</option>';
+  $('fplace').value=fp;if($('fplace').selectedIndex<0)$('fplace').value='';
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filt));
+  if(!bats){$('list').innerHTML='';
+    if(out)$('msg').hidden=true;
+    else if(boot==='config')message('Сайтът още не е свързан','Липсват настройките на Supabase във файла config.js. Следвай README.md, стъпка 4.');
+    else if(boot==='denied')message('Този имейл няма достъп','Влязъл си като '+esc(user?.email||'')+', но този имейл не е в списъка на семейството. Излез и опитай с друг имейл или помоли собственика да те добави.');
+    else if(boot==='slow')message('Списъкът не се зареди','Провери интернет връзката и отвори страницата отново.');
+    else message('Зареждане…','');
+    return}
+  const all=bats.map(b=>b.id in pend?{...b,qty:pend[b.id]}:b),cnt={all:all.length,soon:0,past:0};
+  all.forEach(b=>{b=state(b.exp);if(b!=='ok')cnt[b]++});
+  for(const k in cnt){$('n-'+k).textContent=cnt[k];$('n-'+k).parentNode.classList.toggle('has',cnt[k]>0)}
+  const q=key($('find').value),pl=$('fplace').value,G=new Map();
+  all.filter(b=>(filt==='all'||state(b.exp)===filt)&&(!q||key(b.name+' '+(b.note||'')).includes(q))&&(!pl||(pl==='-'?!pls.some(p=>p.id===b.place):b.place===pl)))
+    .sort((a,b)=>(a.exp||'9')<(b.exp||'9')?-1:(a.exp||'9')>(b.exp||'9')?1:a.id<b.id?-1:1)
+    .forEach(b=>{const k=key(b.name);G.has(k)?G.get(k).push(b):G.set(k,[b])});
+  let gs=[...G.values()];if($('sort').value==='name')gs.sort((a,b)=>String(a[0].name).localeCompare(b[0].name,'bg'));
+  const act=document.activeElement,fk=act?.dataset?.k;
+  $('list').innerHTML=gs.map(g=>{
+    const s={};g.forEach(b=>s[b.unit]=(s[b.unit]||0)+(+b.qty||0));const e=Object.entries(s);
+    return `<article><div class="head">${e.length===1?jar(C[state(g[0].exp)],nf.format(e[0][1]),un(e[0][1],e[0][0])):jar(C[state(g[0].exp)],g.length,'партиди')}<div><h2>${esc(g[0].name)}</h2><p>${e.map(([u,n])=>esc(nf.format(n)+' '+un(n,u))).join(', ')}${g.length>1?' в '+g.length+' партиди':''}</p><button class="ren" data-ren="${esc(g[0].name)}">Преименувай</button></div></div>`+
+    g.map(b=>{const i=esc(b.id);return `<div class="bat ${state(b.exp)}"><button class="info" data-k="e${i}" data-edit="${i}"><b>${left(b.exp)}</b><span>Годно до ${esc(show(b.exp))}</span><span>${esc(pn(b.place))}${b.note?' · '+esc(b.note):''}</span></button><div class="step"><button data-k="m${i}" data-q="-1" data-id="${i}" aria-label="Махни 1">−</button><output data-qe="${i}">${esc(nf.format(+b.qty||0))}<small>${esc(un(+b.qty,b.unit))}</small></output><button data-k="p${i}" data-q="1" data-id="${i}" aria-label="Добави 1">+</button></div><button class="ed" data-k="d${i}" data-edit="${i}">Редактирай име, количество, място</button></div>`}).join('')+
+    `<button class="more line" data-new="${esc(g[0].name)}">Добави още от това</button></article>`}).join('');
+  if(fk)[...document.querySelectorAll('[data-k]')].find(x=>x.dataset.k===fk)?.focus({preventScroll:true});
+  $('msg').hidden=gs.length>0;
+  if(!all.length)message('Рафтовете още са празни','Избери какво имаш, напиши колко и до кога е годно. Партида става оранжева, когато остава по-малко от месец, и червена, когато срокът мине.',1);
+  else if(!gs.length)message(filt==='soon'&&!q&&!pl?'Нищо не изтича до месец':filt==='past'&&!q&&!pl?'Няма нищо с минал срок':'Няма такава зимнина','Избери „партиди общо“ или махни търсенето и мястото, за да видиш всичко.');
+}
+
+// количество: по един запис наведнъж за всяка партида
+async function step(id,by){
+  const b=bats.find(x=>x.id===id);if(!b)return;
+  const q=Math.round(((id in pend?pend[id]:+b.qty||0)+by)*100)/100;
+  if(q<=0){if(busy[id])return;return remove(b,'Свърши: ')}
+  pend[id]=q;draw();if(busy[id])return;busy[id]=1;
+  try{let v;do{v=pend[id];await upd('batches',id,{qty:v})}while(pend[id]!==v);
+    const c=bats.find(x=>x.id===id);if(c)bats=bats.map(x=>x.id===id?{...x,qty:v}:x)}catch(e){fail(e)}
+  delete pend[id];delete busy[id];draw()}
+async function remove(b,t){try{await del('batches',b.id);bats=bats.filter(x=>x.id!==b.id);draw();toast(t+b.name,()=>put('batches',b.id,clean(b)).catch(fail))}catch(e){fail(e)}}
+async function newPlace(n){n=n.trim();const o=pls.find(p=>key(p.name)===key(n));if(o)return o.id;const id=nid();await put('places',id,{name:n});if(!pls.some(p=>p.id===id))pls=[...pls,{id,name:n}];return id}
+
+function openForm(b,name){
+  editId=b?.id||null;$('dt').textContent=b?'Промени партидата':name?'Нова партида: '+name:'Добави зимнина';
+  $('names').innerHTML=[...new Map((bats||[]).map(x=>[key(x.name),x.name])).values()].map(n=>`<option value="${esc(n)}">`).join('');
+  const last=name&&(bats||[]).find(x=>key(x.name)===key(name));
+  $('name').value=b?.name||name||'';$('qty').value=b?String(b.qty).replace('.',','):'';
+  $('unit').value=b?.unit||last?.unit||ls('z-unit')||'буркан';if($('unit').selectedIndex<0)$('unit').selectedIndex=0;
+  $('exp').value=b?.exp||'';$('note').value=b?.note||'';
+  $('place').innerHTML='<option value="">Без място</option>'+pls.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+'<option value="+">+ Ново място</option>';
+  $('place').value=b?b.place||'':last?.place||ls('z-place')||'';if($('place').selectedIndex<0)$('place').value='';
+  $('nplace').value='';$('npl').hidden=true;$('err').hidden=true;$('del').hidden=!b;
+  if(!$('dlg').open)$('dlg').showModal();if(!b)$(name?'qty':'name').focus()}
+const add=n=>sb&&bats?openForm(null,n):toast('Списъкът още не е зареден.');
+$('unit').innerHTML=Object.keys(U).map(u=>`<option>${u}</option>`).join('');
+$('add').onclick=()=>add();
+$('place').onchange=()=>{$('npl').hidden=$('place').value!=='+';if($('place').value==='+')$('nplace').focus()};
+$('quick').onclick=e=>{const m=e.target.dataset.m;if(m)$('exp').value=plus(+m)};
+$('cancel').onclick=()=>$('dlg').close();
+$('del').onclick=()=>{const b=bats.find(x=>x.id===editId);$('dlg').close();if(b)remove(b,'Изтрито: ')};
+$('form').onsubmit=async e=>{e.preventDefault();if($('save').disabled)return;
+  const name=$('name').value.trim().replace(/\s+/g,' '),qty=Math.round(parseFloat($('qty').value.replace(',','.'))*100)/100,exp=$('exp').value;
+  const bad=!name?['name','Напиши какво е.']:!(qty>0)?['qty','Напиши количество, по-голямо от нула.']:!okDate(exp)?['exp','Избери до кога е годно.']:$('place').value==='+'&&!$('nplace').value.trim()?['nplace','Напиши името на мястото.']:0;
+  $('err').hidden=!bad;if(bad){$('err').textContent=bad[1];$(bad[0]).focus();return}
+  $('save').disabled=true;
+  try{const place=$('place').value==='+'?await newPlace($('nplace').value):$('place').value;
+    const id=editId||nid(),old=bats.find(x=>x.id===id),same=bats.find(x=>key(x.name)===key(name)&&x.id!==id);
+    await put('batches',id,{...(old?clean(old):{added:iso(new Date())}),name:same&&!old?same.name:name,qty,unit:$('unit').value,exp,place:place||null,note:$('note').value.trim()});
+    ls('z-unit',$('unit').value);ls('z-place',place);$('dlg').close();toast('Запазено: '+name)
+  }catch(x){console.error(x);$('err').textContent='Не се запази. Провери връзката или дали имаш право да редактираш.';$('err').hidden=false}
+  $('save').disabled=false};
+
+let renOld='';
+const openRen=n=>{renOld=n;$('rname').value=n;$('rdlg').showModal();$('rname').focus()};
+$('rcancel').onclick=()=>$('rdlg').close();
+$('rform').onsubmit=async e=>{e.preventDefault();const n=$('rname').value.trim().replace(/\s+/g,' ');if(!n)return;$('rdlg').close();
+  try{for(const b of bats.filter(x=>key(x.name)===key(renOld)))await upd('batches',b.id,{name:n});toast('Преименувано: '+n)}catch(x){fail(x)}};
+
+function drawPlaces(){$('plist').innerHTML=pls.map(p=>`<form data-p="${esc(p.id)}"><input id="p-${esc(p.id)}" value="${esc(p.name)}" aria-label="Име на място" maxlength="60"><button class="line">Преименувай</button><button type="button" class="line" data-pd="${esc(p.id)}">Изтрий</button></form>`).join('')||'<p>Още няма места. Добави например мазе, килер или фризер.</p>'}
+$('places').onclick=()=>{if(!sb||!bats)return toast('Списъкът още не е зареден.');drawPlaces();$('pdlg').showModal()};
+$('pclose').onclick=()=>$('pdlg').close();
+$('pnew').onsubmit=async e=>{e.preventDefault();const n=$('pname').value;if(!n.trim())return;try{await newPlace(n);$('pname').value='';drawPlaces();draw()}catch(x){$('pdlg').close();fail(x)}};
+$('plist').onsubmit=async e=>{e.preventDefault();const id=e.target.dataset.p,n=$('p-'+id).value.trim();if(!n)return;try{await put('places',id,{name:n});$('pdlg').close();toast('Мястото е преименувано.')}catch(x){$('pdlg').close();fail(x)}};
+$('plist').onclick=async e=>{const id=e.target.dataset.pd;if(!id)return;const p=pls.find(x=>x.id===id);$('pdlg').close();try{await del('places',id);pls=pls.filter(x=>x.id!==id);draw();toast('Изтрито място: '+p.name,()=>put('places',id,{name:p.name}).catch(fail))}catch(x){fail(x)}};
+
+$('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){filt=b.dataset.f;draw()}};
+for(const i of['find','fplace','sort'])$(i).oninput=()=>{if(i==='sort')ls('z-sort',$('sort').value);draw()};
+document.querySelector('main').addEventListener('click',e=>{const o=e.target.closest('output');if(o){const x=bats.find(y=>y.id===o.dataset.qe);if(x){openForm(x.id in pend?{...x,qty:pend[x.id]}:x);$('qty').select()}return}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.ren)openRen(d.ren);else if(d.new)add(d.new);else if(d.edit){const x=bats.find(y=>y.id===d.edit);if(x)openForm(d.edit in pend?{...x,qty:pend[d.edit]}:x)}else if(d.q)step(d.id,+d.q)});
+if(ls('z-sort')==='name')$('sort').value='name';
+let day=iso(new Date());const roll=()=>{if(day!==iso(new Date())){day=iso(new Date());draw()}if(document.visibilityState==='visible')scheduleLoad()};
+setInterval(roll,60000);document.addEventListener('visibilitychange',roll);
+
+// ---- Вход с имейл ----
+const lerr=t=>{$('lerr').textContent=t||'';$('lerr').hidden=!t};
+const lok=t=>{$('lok').textContent=t||'';$('lok').hidden=!t};
+let mail='';
+$('lform').onsubmit=async e=>{e.preventDefault();lerr();lok();
+  const m=$('lmail').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))return lerr('Напиши верен имейл.');
+  $('lsend').disabled=true;
+  try{const{error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(error)throw error;mail=m;lok('Изпратихме писмо до '+m+'. Отвори връзката в него на това устройство.');$('cform').hidden=false;$('lcode').focus()
+  }catch(x){console.error(x);lerr(x?.status===429?'Изпратено е твърде често. Изчакай малко и опитай пак.':'Писмото не се изпрати. Провери имейла и връзката.')}
+  $('lsend').disabled=false};
+$('cform').onsubmit=async e=>{e.preventDefault();lerr();
+  const t=$('lcode').value.replace(/\s/g,'');if(!/^\d{6,10}$/.test(t))return lerr('Кодът е от цифри, например 123456.');
+  $('lverify').disabled=true;
+  try{const{error}=await sb.auth.verifyOtp({email:mail||$('lmail').value.trim().toLowerCase(),token:t,type:'email'});if(error)throw error}
+  catch(x){console.error(x);lerr('Кодът не е верен или е изтекъл. Поискай нова връзка.')}
+  $('lverify').disabled=false};
+$('lback').onclick=()=>{$('cform').hidden=true;$('lcode').value='';lok();lerr();$('lmail').focus()};
+$('out').onclick=async()=>{try{await sb.auth.signOut()}catch(x){console.error(x)}};
+
+// ---- Сесия и достъп ----
+async function enter(session){
+  const u=session?.user||null;
+  if(u&&user&&u.id===user.id){user=u;return}      // само обновен токен
+  user=u;bats=null;pls=[];loadSeq++;clearTimeout(slowT);unlisten();
+  if(!u){boot='none';return draw()}
+  boot='wait';draw();
+  slowT=setTimeout(()=>{if(!bats){boot='slow';draw()}},10000);
+  let ok=false;
+  try{const r=await sb.rpc('is_family');if(r.error)throw r.error;ok=r.data===true}catch(e){console.error(e);if(user?.id===u.id){clearTimeout(slowT);boot='slow';return draw()}return}
+  if(user?.id!==u.id)return;
+  if(!ok){clearTimeout(slowT);boot='denied';return draw()}
+  listen();load()
+}
+(async()=>{
+  const c=window.ZIMNINA_CONFIG||{};
+  if(!c.SUPABASE_URL||!c.SUPABASE_ANON_KEY||!window.supabase){boot='config';return draw()}
+  sb=window.supabase.createClient(c.SUPABASE_URL,c.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  sb.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>enter(s),0)});
+  try{const{data}=await sb.auth.getSession();await enter(data.session)}catch(e){console.error(e);boot='slow';draw()}
+})();
+}
+</script></body></html>
