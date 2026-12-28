@@ -47,8 +47,8 @@ body.out #tabs,body.out #tools,body.out .acts{display:none}
 </div></div></header>
 
 <style>
-#tools{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;padding-block:16px}
-@media(max-width:680px){#tools{grid-template-columns:1fr 1fr}#find{grid-column:1/-1}#places{grid-column:1/-1}}
+#tools{display:grid;grid-template-columns:2fr 1fr 1fr auto auto;gap:8px;padding-block:16px}
+@media(max-width:680px){#tools{grid-template-columns:1fr 1fr}#find{grid-column:1/-1}}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:start;padding-bottom:96px}
 article{background:var(--card);border-radius:20px;padding:16px}
 .head{display:flex;gap:14px;align-items:center;margin-bottom:12px}
@@ -72,7 +72,7 @@ h2{font-size:22px;line-height:1.15;margin:0;font-weight:700;overflow-wrap:anywhe
 <input id="find" type="search" placeholder="Търси вид или бележка" aria-label="Търсене">
 <select id="fplace" aria-label="Място"></select>
 <select id="sort" aria-label="Подреждане"><option value="exp">По срок</option><option value="name">По име</option></select>
-<button id="places" class="line">Места</button></div>
+<button id="places" class="line">Места</button><button id="imp" class="line">Внос от CSV</button></div>
 <section id="login" hidden>
 <div style="text-align:center"><svg viewBox="0 0 76 96" aria-hidden="true"><rect x="14" y="2" width="48" height="15" rx="4" fill="#dde3a8"/><path d="M14 12h48v1a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#b3bb74"/><path d="M18 17h40v4c0 5 12 7 12 17v46a10 10 0 0 1-10 10H16A10 10 0 0 1 6 84V38c0-10 12-12 12-17z" fill="#76852c"/><path d="M58 21c0 5 12 7 12 17v46a10 10 0 0 1-10 10h-6c5 0 8-5 8-10V38c0-10-10-12-10-21h6z" fill="#00000033"/><path d="M13 40v36" stroke="#ffffff88" stroke-width="4" stroke-linecap="round"/><rect x="18" y="42" width="42" height="36" rx="4" fill="#fff"/></svg>
 <h2>Влез в семейната зимнина</h2><p>Въведи потребителя и паролата на семейството. Влизаш веднъж на устройство и оставаш влязъл.</p></div>
@@ -117,6 +117,11 @@ label{display:block;font-weight:500;font-size:15px;margin-bottom:12px}label inpu
 <div class="end"><button class="line" id="pclose">Затвори</button></div></dialog>
 <dialog id="rdlg" aria-labelledby="rt"><form id="rform"><h2 id="rt">Преименувай</h2><label>Ново име за всички партиди<input id="rname" maxlength="80" autocomplete="off"></label>
 <div class="end"><button type="button" class="line" id="rcancel">Отказ</button><button class="main">Запази</button></div></form></dialog>
+<dialog id="idlg" aria-labelledby="it"><h2 id="it">Внос от CSV</h2>
+<p style="margin:0 0 12px;color:var(--soft);font-size:15px">Колони: <b>Име, Количество, Мярка, Годно до, Място, Бележка</b>. Датата е ДД.ММ.ГГГГ или ГГГГ-ММ-ДД. Мерки: буркан, бутилка, кг, л, пакет, кутия, бр. Липсващите места се създават сами. Редовете се <b>добавят</b> към списъка.</p>
+<label>CSV файл<input id="ifile" type="file" accept=".csv,.txt,text/csv,text/plain"></label>
+<p id="isum" role="status" style="margin:0 0 8px;overflow-wrap:anywhere"></p>
+<div class="end"><button type="button" class="line" id="itpl">Примерен файл</button><button type="button" class="line" id="iclose">Затвори</button><button class="main" id="igo" disabled>Внос</button></div></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Върни</button></div>
 
 <script src="config.js"></script>
@@ -270,6 +275,50 @@ document.querySelector('main').addEventListener('click',e=>{const o=e.target.clo
 if(ls('z-sort')==='name')$('sort').value='name';
 let day=iso(new Date());const roll=()=>{if(day!==iso(new Date())){day=iso(new Date());draw()}if(document.visibilityState==='visible')scheduleLoad()};
 setInterval(roll,60000);document.addEventListener('visibilitychange',roll);
+
+// ---- Внос от CSV ----
+const UNITS=Object.fromEntries(Object.entries(U).flatMap(([k,v])=>[[k,k],[v,k]]));
+const H={name:['име','какво','вид','name'],qty:['количество','брой','qty','quantity'],unit:['мярка','unit'],exp:['годно до','годност','срок','exp','expiry'],place:['място','склад','place'],note:['бележка','note']};
+function parseCSV(t){
+  t=t.replace(/^\uFEFF/,'');const f=t.split(/\r?\n/)[0]||'',c1=(f.match(/,/g)||[]).length,c2=(f.match(/;/g)||[]).length,c3=(f.match(/\t/g)||[]).length;
+  const sep=c2>c1&&c2>=c3?';':c3>c1&&c3>c2?'\t':',',rows=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===sep){r.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';rows.push(r);r=[]}else c+=ch}
+  if(c!==''||r.length){r.push(c);rows.push(r)}
+  return rows.filter(r=>r.some(x=>x.trim()))}
+function parseDate(x){x=x.trim();let y,m,d,a;
+  if(a=x.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))[,y,m,d]=a;else if(a=x.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/))[,d,m,y]=a;else return'';
+  const t=new Date(+y,m-1,d);return t.getFullYear()==y&&t.getMonth()==m-1&&t.getDate()==d?iso(t):''}
+function toBatches(rows){
+  const hd=rows[0].map(x=>key(x)),idx={};let has=false;
+  for(const k in H){const i=hd.findIndex(x=>H[k].includes(x));if(i>=0){idx[k]=i;if(k==='name')has=true}}
+  if(!has)['name','qty','unit','exp','place','note'].forEach((k,i)=>idx[k]=i);
+  const ok=[],bad=[],cell=(r,k)=>idx[k]==null?'':String(r[idx[k]]??'').trim();
+  rows.slice(has?1:0).forEach((r,n)=>{const line=n+1+(has?1:0),name=cell(r,'name').replace(/\s+/g,' '),qs=cell(r,'qty').replace(/\s/g,'').replace(',','.'),qty=Math.round(parseFloat(qs)*100)/100,exp=parseDate(cell(r,'exp')),ut=key(cell(r,'unit')),unit=ut?UNITS[ut]:'буркан',note=cell(r,'note');
+    const e=!name?'няма име':name.length>80?'твърде дълго име':!(qty>0)?'невярно количество':!exp?'невярна дата (ДД.ММ.ГГГГ)':!unit?'непозната мярка „'+cell(r,'unit')+'“':note.length>200?'твърде дълга бележка':'';
+    e?bad.push('ред '+line+': '+e):ok.push({name,qty,unit,exp,place:cell(r,'place').replace(/\s+/g,' ').slice(0,60),note})});
+  return{ok,bad}}
+let imp=null;
+const dec=async f=>{const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('windows-1251').decode(b)}};
+$('imp').onclick=()=>{if(!sb||!bats)return toast('Списъкът още не е зареден.');imp=null;$('ifile').value='';$('isum').textContent='';$('igo').disabled=true;$('idlg').showModal()};
+$('iclose').onclick=()=>$('idlg').close();
+$('ifile').onchange=async()=>{imp=null;$('igo').disabled=true;const f=$('ifile').files[0];if(!f)return;
+  if(f.size>2e6){$('isum').textContent='Файлът е твърде голям.';return}
+  try{const rows=parseCSV(await dec(f));if(!rows.length){$('isum').textContent='Файлът е празен.';return}
+    imp=toBatches(rows);$('isum').innerHTML='Готови за внос: <b>'+imp.ok.length+'</b>'+(imp.bad.length?'. Пропуснати: <b>'+imp.bad.length+'</b><br>'+imp.bad.slice(0,6).map(esc).join('<br>')+(imp.bad.length>6?'<br>…':''):'');
+    $('igo').disabled=!imp.ok.length}catch(x){console.error(x);$('isum').textContent='Файлът не може да се прочете.'}};
+$('igo').onclick=async()=>{if(!imp?.ok.length||$('igo').disabled)return;$('igo').disabled=true;
+  try{const pm=new Map(pls.map(p=>[key(p.name),p.id])),np=[];
+    for(const b of imp.ok){const k=key(b.place);if(k&&!pm.has(k)){const id=nid();pm.set(k,id);np.push({id,name:b.place})}}
+    if(np.length)await run(sb.from('places').insert(np));
+    const rows=imp.ok.map(b=>({id:nid(),name:b.name,qty:b.qty,unit:b.unit,exp:b.exp,place:pm.get(key(b.place))||null,note:b.note,added:iso(new Date())}));
+    for(let i=0;i<rows.length;i+=200)await run(sb.from('batches').insert(rows.slice(i,i+200)));
+    const n=rows.length;imp=null;$('idlg').close();toast('Внесени партиди: '+n)}
+  catch(x){console.error(x);$('isum').textContent='Не се внесе. Провери връзката и опитай пак. Ако част от редовете вече са влезли, ще се видят в списъка – махни ги от файла, за да не се дублират.';$('igo').disabled=false}};
+$('itpl').onclick=()=>{const t='\uFEFFИме;Количество;Мярка;Годно до;Място;Бележка\r\nЛютеница;6;буркан;01.11.2027;Мазе;от баба\r\nТуршия;4;буркан;15.10.2027;Килер;\r\nСладко от ягоди;3,5;кг;20.08.2027;Мазе;без захар\r\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='zimnina-primer.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 
 // ---- Вход с потребител и парола ----
 // Supabase иска имейл формат, затова потребителят се превръща във вътрешен адрес. Писма не се пращат.
