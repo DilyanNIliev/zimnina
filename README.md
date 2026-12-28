@@ -17,6 +17,12 @@
 
 ## Настройка стъпка по стъпка
 
+### 0. Пусни сайта с GitHub Pages (еднократно)
+1. В хранилището: **Settings → Pages**.
+2. **Source: Deploy from a branch**, **Branch**: `claude/gifted-darwin-bid0q4` (или `main`, след като
+   слееш клона), папка **/ (root)** → **Save**.
+3. След ~1 минута сайтът е на **https://dilyanniliev.github.io/zimnina/**.
+
 ### 1. Проект в Supabase
 1. Отиди на <https://supabase.com> → **Start your project** → влез (може с GitHub).
 2. **New project** → име `zimnina`, измисли парола за базата (запиши я, не ти трябва за сайта),
